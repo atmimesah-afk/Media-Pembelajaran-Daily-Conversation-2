@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Conversation - PKBM Halifa (PAKET C Kelas 11)</title>
+    
+    <!-- Tailwind CSS CDN untuk styling modern & responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome CDN untuk ikon edukasi, sains, & keseharian -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts: Nunito & Quicksand (ramah, bulat, dan mudah dibaca) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Konfigurasi Custom Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'Quicksand', 'sans-serif'],
+                        display: ['Quicksand', 'Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        brandBlue: '#0ea5e9',
+                        brandAmber: '#f59e0b',
+                        brandEmerald: '#10b981',
+                        brandRose: '#f43f5e',
+                        brandViolet: '#8b5cf6',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS untuk animasi transisi tab, efek hover, & drag-and-drop -->
+    <style>
+        body {
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 1px, transparent 1px);
+            background-size: 24px 24px;
+            font-size: 1.05rem; /* Ukuran dasar agak besar agar nyaman dibaca */
+        }
+
+        /* Animasi masuk saat berpindah tab SPA */
+        .tab-content {
+            display: none;
+            animation: fadeInSlide 0.35s ease-out forwards;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Efek kartu melayang saat di-hover */
+        .edu-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .edu-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(14, 165, 233, 0.25);
+        }
+
+        /* Styling khusus area Drag and Drop */
+        .drag-item {
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .drag-item:active {
+            cursor: grabbing;
+            transform: scale(0.97);
+        }
+        .drag-item.selected-touch {
+            outline: 3px solid #f59e0b;
+            background-color: #fef3c7;
+            transform: scale(1.03);
+        }
+        .drop-zone {
+            transition: all 0.2s ease;
+            min-height: 76px;
+        }
+        .drop-zone.drag-over {
+            background-color: #e0f2fe;
+            border-color: #0ea5e9;
+            transform: scale(1.01);
+        }
+
+        /* Animasi suara saat tombol Dengarkan aktif */
+        @keyframes pulse-sound {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .speaking {
+            animation: pulse-sound 1s infinite;
+            background-color: #f43f5e !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- ==================== HEADER & NAVIGASI SPA ==================== -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-md border-b-4 border-sky-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                
+                <!-- Logo & Nama Institusi -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('home')">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-emerald-400 flex items-center justify-center text-white text-2xl shadow-lg">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-display font-bold text-xl sm:text-2xl text-sky-600 leading-tight">Daily Conversation</h1>
+                        <p class="text-xs sm:text-sm font-semibold text-slate-500">PKBM Halifa • PAKET C (Kelas 11)</p>
+                    </div>
+                </div>
+
+                <!-- Menu Navigasi Desktop (6 Tab Utama) -->
+                <nav class="hidden lg:flex items-center space-x-1" id="desktop-nav">
+                    <button onclick="switchTab('home')" data-tab="home" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-base transition-all flex items-center space-x-2 bg-sky-500 text-white shadow-sm">
+                        <i class="fa-solid fa-house"></i><span>Home</span>
+                    </button>
+                    <button onclick="switchTab('tujuan')" data-tab="tujuan" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-base transition-all flex items-center space-x-2 text-slate-600 hover:bg-sky-50 hover:text-sky-600">
+                        <i class="fa-solid fa-bullseye"></i><span>Tujuan</span>
+                    </button>
+                    <button onclick="switchTab('materi')" data-tab="materi" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-base transition-all flex items-center space-x-2 text-slate-600 hover:bg-sky-50 hover:text-sky-600">
+                        <i class="fa-solid fa-book-open"></i><span>Materi</span>
+                    </button>
+                    <button onclick="switchTab('kuis')" data-tab="kuis" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-base transition-all flex items-center space-x-2 text-slate-600 hover:bg-sky-50 hover:text-sky-600">
+                        <i class="fa-solid fa-circle-question"></i><span>Kuis</span>
+                    </button>
+                    <button onclick="switchTab('dragdrop')" data-tab="dragdrop" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-base transition-all flex items-center space-x-2 text-slate-600 hover:bg-sky-50 hover:text-sky-600">
+                        <i class="fa-solid fa-puzzle-piece"></i><span>Drag & Drop</span>
+                    </button>
+                    <button onclick="switchTab('tentang')" data-tab="tentang" class="nav-btn px-4 py-2.5 rounded-xl font-bold text-base transition-all flex items-center space-x-2 text-slate-600 hover:bg-sky-50 hover:text-sky-600">
+                        <i class="fa-solid fa-circle-info"></i><span>Tentang</span>
+                    </button>
+                </nav>
+
+                <!-- Tombol Hamburger untuk Mobile -->
+                <button onclick="toggleMobileMenu()" class="lg:hidden p-3 rounded-xl bg-sky-50 text-sky-600 hover:bg-sky-100 focus:outline-none">
+                    <i class="fa-solid fa-bars text-2xl" id="mobile-menu-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Dropdown Mobile -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-2 shadow-lg">
+            <button onclick="switchTab('home'); toggleMobileMenu()" data-tab="home" class="nav-btn-mobile w-full text-left px-4 py-3 rounded-xl font-bold text-lg flex items-center space-x-3 bg-sky-500 text-white">
+                <i class="fa-solid fa-house w-6 text-center"></i><span>Home</span>
+            </button>
+            <button onclick="switchTab('tujuan'); toggleMobileMenu()" data-tab="tujuan" class="nav-btn-mobile w-full text-left px-4 py-3 rounded-xl font-bold text-lg flex items-center space-x-3 text-slate-600 hover:bg-sky-50">
+                <i class="fa-solid fa-bullseye w-6 text-center"></i><span>Tujuan Pembelajaran</span>
+            </button>
+            <button onclick="switchTab('materi'); toggleMobileMenu()" data-tab="materi" class="nav-btn-mobile w-full text-left px-4 py-3 rounded-xl font-bold text-lg flex items-center space-x-3 text-slate-600 hover:bg-sky-50">
+                <i class="fa-solid fa-book-open w-6 text-center"></i><span>Materi</span>
+            </button>
+            <button onclick="switchTab('kuis'); toggleMobileMenu()" data-tab="kuis" class="nav-btn-mobile w-full text-left px-4 py-3 rounded-xl font-bold text-lg flex items-center space-x-3 text-slate-600 hover:bg-sky-50">
+                <i class="fa-solid fa-circle-question w-6 text-center"></i><span>Kuis Interaktif</span>
+            </button>
+            <button onclick="switchTab('dragdrop'); toggleMobileMenu()" data-tab="dragdrop" class="nav-btn-mobile w-full text-left px-4 py-3 rounded-xl font-bold text-lg flex items-center space-x-3 text-slate-600 hover:bg-sky-50">
+                <i class="fa-solid fa-puzzle-piece w-6 text-center"></i><span>Drag and Drop</span>
+            </button>
+            <button onclick="switchTab('tentang'); toggleMobileMenu()" data-tab="tentang" class="nav-btn-mobile w-full text-left px-4 py-3 rounded-xl font-bold text-lg flex items-center space-x-3 text-slate-600 hover:bg-sky-50">
+                <i class="fa-solid fa-circle-info w-6 text-center"></i><span>Tentang</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA (SPA TABS) ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ==================== TAB 1: HOME ==================== -->
+        <section id="tab-home" class="tab-content active">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-sky-500 via-cyan-500 to-emerald-500 rounded-3xl p-6 sm:p-10 md:p-12 text-white shadow-xl relative overflow-hidden">
+                <!-- Dekorasi ikon sains/edukasi transparan di latar -->
+                <i class="fa-solid fa-flask text-white/10 text-8xl absolute -top-4 right-10 rotate-12"></i>
+                <i class="fa-solid fa-lightbulb text-white/10 text-7xl absolute bottom-4 left-10 -rotate-12"></i>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center relative z-10">
+                    <!-- Teks Sambutan -->
+                    <div class="space-y-5">
+                        <span class="inline-flex items-center space-x-2 bg-white/20 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm sm:text-base font-bold">
+                            <i class="fa-solid fa-graduation-cap text-amber-300"></i>
+                            <span>Bahasa Inggris • PAKET C (Fase F) Kelas 11</span>
+                        </span>
+                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-tight">
+                            Hello, Sobat <span class="text-amber-200">PKBM Halifa!</span><br>
+                            Ayo Belajar <span class="underline decoration-amber-300 decoration-4">Daily Conversation</span>
+                        </h2>
+                        <p class="text-lg sm:text-xl text-sky-50 leading-relaxed">
+                            Media pembelajaran interaktif ini dirancang khusus untuk membantumu menguasai percakapan Bahasa Inggris sehari-hari dengan cara yang seru, mudah dipahami, dan bisa langsung dipraktikkan!
+                        </p>
+                        
+                        <!-- Tombol Aksi Cepat (CTA) -->
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <button onclick="switchTab('materi')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-lg px-7 py-3.5 rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-1 flex items-center space-x-2">
+                                <i class="fa-solid fa-play-circle text-xl"></i>
+                                <span>Mulai Belajar</span>
+                            </button>
+                            <button onclick="switchTab('tujuan')" class="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white border-2 border-white/50 font-bold text-lg px-7 py-3.5 rounded-2xl transition flex items-center space-x-2">
+                                <i class="fa-solid fa-bullseye"></i>
+                                <span>Tujuan Pembelajaran</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi SVG Kartun Edukatif: Dua Siswa Berdialog -->
+                    <div class="flex justify-center">
+                        <svg viewBox="0 0 420 300" class="w-full max-w-md drop-shadow-2xl" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Latar lingkaran cerah -->
+                            <circle cx="210" cy="155" r="130" fill="#e0f2fe" />
+                            <ellipse cx="210" cy="260" rx="140" ry="20" fill="#0ea5e9" opacity="0.25" />
+
+                            <!-- Balon Dialog 1 (Kiri - "Hi!") -->
+                            <rect x="45" y="45" width="125" height="50" rx="18" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/>
+                            <polygon points="100,95 115,95 125,112" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/>
+                            <line x1="102" y1="95" x2="114" y2="95" stroke="#ffffff" stroke-width="4"/>
+                            <text x="107" y="77" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="18" fill="#0284c7">Hi, how are you?</text>
+
+                            <!-- Balon Dialog 2 (Kanan - "I'm great!") -->
+                            <rect x="240" y="65" width="145" height="50" rx="18" fill="#ffffff" stroke="#10b981" stroke-width="3"/>
+                            <polygon points="285,115 300,115 275,132" fill="#ffffff" stroke="#10b981" stroke-width="3"/>
+                            <line x1="286" y1="115" x2="299" y2="115" stroke="#ffffff" stroke-width="4"/>
+                            <text x="312" y="97" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="18" fill="#059669">I'm great, thanks!</text>
+
+                            <!-- Siswa 1 (Kiri - Laki-laki) -->
+                            <!-- Badan -->
+                            <rect x="95" y="185" width="70" height="75" rx="22" fill="#f59e0b"/>
+                            <rect x="115" y="185" width="30" height="18" rx="6" fill="#fef3c7"/>
+                            <!-- Tangan melambai -->
+                            <path d="M98,195 Q65,175 75,145" stroke="#fcd34d" stroke-width="14" stroke-linecap="round" fill="none"/>
+                            <circle cx="75" cy="143" r="9" fill="#fed7aa"/>
+                            <!-- Kepala -->
+                            <circle cx="130" cy="150" r="32" fill="#fed7aa"/>
+                            <!-- Rambut -->
+                            <path d="M98,145 Q100,112 132,115 Q162,112 162,145 Q148,132 130,132 Q112,132 98,145 Z" fill="#1e293b"/>
+                            <!-- Wajah -->
+                            <circle cx="119" cy="149" r="3.5" fill="#1e293b"/>
+                            <circle cx="141" cy="149" r="3.5" fill="#1e293b"/>
+                            <path d="M122,160 Q130,168 138,160" stroke="#9a3412" stroke-width="3" stroke-linecap="round" fill="none"/>
+                            <circle cx="110" cy="156" r="4" fill="#fb7185" opacity="0.4"/>
+                            <circle cx="150" cy="156" r="4" fill="#fb7185" opacity="0.4"/>
+
+                            <!-- Siswa 2 (Kanan - Perempuan berhijab) -->
+                            <!-- Badan -->
+                            <rect x="245" y="190" width="74" height="72" rx="24" fill="#f43f5e"/>
+                            <!-- Hijab -->
+                            <path d="M242,160 Q242,115 282,115 Q322,115 322,160 Q328,205 282,212 Q236,205 242,160 Z" fill="#0ea5e9"/>
+                            <!-- Wajah -->
+                            <circle cx="282" cy="156" r="28" fill="#fed7aa"/>
+                            <circle cx="271" cy="155" r="3.5" fill="#1e293b"/>
+                            <circle cx="293" cy="155" r="3.5" fill="#1e293b"/>
+                            <path d="M273,166 Q282,174 291,166" stroke="#9a3412" stroke-width="3" stroke-linecap="round" fill="none"/>
+                            <circle cx="263" cy="162" r="4" fill="#fb7185" opacity="0.4"/>
+                            <circle cx="301" cy="162" r="4" fill="#fb7185" opacity="0.4"/>
+                            <!-- Buku di tangan -->
+                            <rect x="235" y="212" width="42" height="28" rx="4" fill="#10b981" transform="rotate(-10 235 212)"/>
+                            <rect x="239" y="215" width="34" height="20" rx="2" fill="#ffffff" transform="rotate(-10 235 212)"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ringkasan Fitur Media Pembelajaran -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-10">
+                <div onclick="switchTab('materi')" class="edu-card cursor-pointer bg-white rounded-3xl p-6 shadow-md border-b-4 border-sky-400">
+                    <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mb-4">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-slate-800 mb-2">Audio Pelafalan</h3>
+                    <p class="text-slate-600">Dengarkan pengucapan Bahasa Inggris secara langsung di setiap contoh dialog.</p>
+                </div>
+
+                <div onclick="switchTab('materi')" class="edu-card cursor-pointer bg-white rounded-3xl p-6 shadow-md border-b-4 border-emerald-400">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-4">
+                        <i class="fa-solid fa-language"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-slate-800 mb-2">Terjemahan Cepat</h3>
+                    <p class="text-slate-600">Tampilkan atau sembunyikan terjemahan Bahasa Indonesia sesuai kebutuhan belajar.</p>
+                </div>
+
+                <div onclick="switchTab('kuis')" class="edu-card cursor-pointer bg-white rounded-3xl p-6 shadow-md border-b-4 border-amber-400">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-4">
+                        <i class="fa-solid fa-flask"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-slate-800 mb-2">Kuis Interaktif</h3>
+                    <p class="text-slate-600">Uji pemahamanmu dengan 8 soal pilihan ganda dilengkapi skor dan penjelasan.</p>
+                </div>
+
+                <div onclick="switchTab('dragdrop')" class="edu-card cursor-pointer bg-white rounded-3xl p-6 shadow-md border-b-4 border-rose-400">
+                    <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mb-4">
+                        <i class="fa-solid fa-puzzle-piece"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-xl text-slate-800 mb-2">Game Drag & Drop</h3>
+                    <p class="text-slate-600">Mainkan permainan mencocokkan ungkapan dengan respons yang tepat & ramah HP.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: TUJUAN PEMBELAJARAN ==================== -->
+        <section id="tab-tujuan" class="tab-content">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="inline-block bg-emerald-100 text-emerald-700 font-bold px-4 py-1.5 rounded-full text-sm mb-3">
+                    <i class="fa-solid fa-award mr-1"></i> Fase F – Kelas 11 (PAKET C)
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 mb-3">Tujuan Pembelajaran</h2>
+                <p class="text-lg text-slate-600">
+                    Setelah mempelajari modul <strong>Daily Conversation</strong> ini, siswa diharapkan mampu menguasai kompetensi berikut:
+                </p>
+            </div>
+
+            <!-- Grid Kartu Tujuan Pembelajaran -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Kartu 1 -->
+                <div class="edu-card bg-white rounded-3xl p-7 shadow-md border-l-8 border-sky-500 flex items-start space-x-5">
+                    <div class="flex-shrink-0 w-16 h-16 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-3xl">
+                        <i class="fa-solid fa-handshake"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm font-extrabold text-sky-500 uppercase tracking-wider">Tujuan 01</span>
+                        <h3 class="font-display font-bold text-xl text-slate-800 mt-1 mb-2">Mengidentifikasi Sapaan & Perpisahan</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Memahami dan membedakan ungkapan <em>greetings</em> (sapaan) serta <em>leave-taking</em> (perpisahan) dalam situasi formal maupun informal.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kartu 2 -->
+                <div class="edu-card bg-white rounded-3xl p-7 shadow-md border-l-8 border-amber-500 flex items-start space-x-5">
+                    <div class="flex-shrink-0 w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm font-extrabold text-amber-500 uppercase tracking-wider">Tujuan 02</span>
+                        <h3 class="font-display font-bold text-xl text-slate-800 mt-1 mb-2">Meminta & Memberi Informasi Sehari-hari</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Mampu menanyakan dan menjelaskan informasi sederhana seperti hobi, aktivitas harian, waktu/jam, dan kondisi cuaca dengan tepat.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kartu 3 -->
+                <div class="edu-card bg-white rounded-3xl p-7 shadow-md border-l-8 border-emerald-500 flex items-start space-x-5">
+                    <div class="flex-shrink-0 w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl">
+                        <i class="fa-solid fa-heart"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm font-extrabold text-emerald-500 uppercase tracking-wider">Tujuan 03</span>
+                        <h3 class="font-display font-bold text-xl text-slate-800 mt-1 mb-2">Merespons Secara Santun & Natural</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Menggunakan ungkapan permintaan tolong (<em>polite requests</em>) dan penawaran (<em>offers</em>) secara sopan seperti <em>"Could you..."</em> dan <em>"Would you like..."</em>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kartu 4 -->
+                <div class="edu-card bg-white rounded-3xl p-7 shadow-md border-l-8 border-rose-500 flex items-start space-x-5">
+                    <div class="flex-shrink-0 w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <span class="text-sm font-extrabold text-rose-500 uppercase tracking-wider">Tujuan 04</span>
+                        <h3 class="font-display font-bold text-xl text-slate-800 mt-1 mb-2">Mempraktikkan Dialog Kehidupan Nyata</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Percaya diri mempraktikkan percakapan pendek dalam berbagai konteks seperti di kelas PKBM, di toko/pasar, maupun percakapan telepon.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kotak Motivasi -->
+            <div class="mt-8 bg-gradient-to-r from-amber-400 to-orange-400 rounded-3xl p-6 text-slate-900 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center space-x-4">
+                    <i class="fa-solid fa-lightbulb text-4xl text-white drop-shadow"></i>
+                    <div>
+                        <h4 class="font-display font-extrabold text-xl">Tips Belajar Cepat!</h4>
+                        <p class="font-semibold text-slate-800">Baca setiap dialog dengan suara lantang dan tekan tombol "Dengarkan" untuk melatih pelafalan.</p>
+                    </div>
+                </div>
+                <button onclick="switchTab('materi')" class="bg-white text-orange-600 hover:bg-orange-50 font-extrabold px-6 py-3 rounded-2xl shadow transition whitespace-nowrap">
+                    Buka Materi <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: MATERI INTERAKTIF ==================== -->
+        <section id="tab-materi" class="tab-content">
+            <div class="text-center max-w-3xl mx-auto mb-8">
+                <span class="inline-block bg-sky-100 text-sky-700 font-bold px-4 py-1.5 rounded-full text-sm mb-3">
+                    <i class="fa-solid fa-book-open mr-1"></i> Modul Pembelajaran
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 mb-3">Materi Daily Conversation</h2>
+                <p class="text-lg text-slate-600">Pilih sub-topik di bawah ini untuk mempelajari ungkapan penting dan contoh dialog interaktif.</p>
+            </div>
+
+            <!-- Sub-Tab Navigasi Materi -->
+            <div class="flex flex-wrap justify-center gap-3 mb-8">
+                <button onclick="switchMateri('greetings')" data-materi="greetings" class="materi-btn px-5 py-3 rounded-2xl font-bold text-base bg-sky-500 text-white shadow-md transition">
+                    <i class="fa-solid fa-hand-wave mr-2"></i>Greetings & Leave-taking
+                </button>
+                <button onclick="switchMateri('dailyinfo')" data-materi="dailyinfo" class="materi-btn px-5 py-3 rounded-2xl font-bold text-base bg-white text-slate-600 hover:bg-sky-50 shadow-sm transition">
+                    <i class="fa-solid fa-clock mr-2"></i>Daily Information
+                </button>
+                <button onclick="switchMateri('requests')" data-materi="requests" class="materi-btn px-5 py-3 rounded-2xl font-bold text-base bg-white text-slate-600 hover:bg-sky-50 shadow-sm transition">
+                    <i class="fa-solid fa-hand-holding-heart mr-2"></i>Polite Requests & Offers
+                </button>
+                <button onclick="switchMateri('dialog')" data-materi="dialog" class="materi-btn px-5 py-3 rounded-2xl font-bold text-base bg-white text-slate-600 hover:bg-sky-50 shadow-sm transition">
+                    <i class="fa-solid fa-comments mr-2"></i>Contoh Dialog (Audio)
+                </button>
+            </div>
+
+            <!-- Sub-Materi A: Greetings & Leave-taking -->
+            <div id="materi-greetings" class="materi-panel space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Formal -->
+                    <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-sky-500">
+                        <h3 class="font-display font-bold text-2xl text-sky-600 mb-4 flex items-center">
+                            <i class="fa-solid fa-user-tie mr-3"></i>Formal (Situasi Resmi / Tutor)
+                        </h3>
+                        <ul class="space-y-3 text-lg">
+                            <li class="p-3 bg-sky-50 rounded-xl flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-slate-800">Good morning / afternoon / evening</p>
+                                    <p class="text-sm text-slate-500">Selamat pagi / siang / sore-malam</p>
+                                </div>
+                                <button onclick="speakText('Good morning, Good afternoon, Good evening', this)" class="px-3 py-2 bg-sky-500 text-white rounded-xl hover:bg-sky-600 transition text-sm"><i class="fa-solid fa-volume-high"></i></button>
+                            </li>
+                            <li class="p-3 bg-sky-50 rounded-xl flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-slate-800">How do you do?</p>
+                                    <p class="text-sm text-slate-500">Apa kabar? (Pertama kali bertemu)</p>
+                                </div>
+                                <button onclick="speakText('How do you do?', this)" class="px-3 py-2 bg-sky-500 text-white rounded-xl hover:bg-sky-600 transition text-sm"><i class="fa-solid fa-volume-high"></i></button>
+                            </li>
+                            <li class="p-3 bg-sky-50 rounded-xl flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-slate-800">It was nice meeting you.</p>
+                                    <p class="text-sm text-slate-500">Senang bertemu dengan Anda. (Perpisahan)</p>
+                                </div>
+                                <button onclick="speakText('It was nice meeting you.', this)" class="px-3 py-2 bg-sky-500 text-white rounded-xl hover:bg-sky-600 transition text-sm"><i class="fa-solid fa-volume-high"></i></button>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Informal -->
+                    <div class="bg-white rounded-3xl p-6 shadow-md border-t-4 border-emerald-500">
+                        <h3 class="font-display font-bold text-2xl text-emerald-600 mb-4 flex items-center">
+                            <i class="fa-solid fa-face-smile-wink mr-3"></i>Informal (Teman Sebaya)
+                        </h3>
+                        <ul class="space-y-3 text-lg">
+                            <li class="p-3 bg-emerald-50 rounded-xl flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-slate-800">Hi! / Hey! What's up?</p>
+                                    <p class="text-sm text-slate-500">Hai! Apa kabar / ada apa?</p>
+                                </div>
+                                <button onclick="speakText('Hi! Hey! What is up?', this)" class="px-3 py-2 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition text-sm"><i class="fa-solid fa-volume-high"></i></button>
+                            </li>
+                            <li class="p-3 bg-emerald-50 rounded-xl flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-slate-800">Long time no see!</p>
+                                    <p class="text-sm text-slate-500">Lama tidak berjumpa!</p>
+                                </div>
+                                <button onclick="speakText('Long time no see!', this)" class="px-3 py-2 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition text-sm"><i class="fa-solid fa-volume-high"></i></button>
+                            </li>
+                            <li class="p-3 bg-emerald-50 rounded-xl flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-slate-800">See you later! / Take care!</p>
+                                    <p class="text-sm text-slate-500">Sampai jumpa lagi! / Hati-hati!</p>
+                                </div>
+                                <button onclick="speakText('See you later! Take care!', this)" class="px-3 py-2 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition text-sm"><i class="fa-solid fa-volume-high"></i></button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-Materi B: Asking & Giving Daily Information -->
+            <div id="materi-dailyinfo" class="materi-panel hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-3xl p-6 shadow-md border-l-4 border-amber-400">
+                        <h3 class="font-bold text-xl text-amber-600 mb-3"><i class="fa-solid fa-palette mr-2"></i>Hobi (Hobbies)</h3>
+                        <p class="font-bold text-slate-800">Q: "What do you like doing in your free time?"</p>
+                        <p class="text-slate-500 text-sm mb-3">(Apa yang kamu suka lakukan di waktu luang?)</p>
+                        <p class="font-bold text-emerald-700">A: "I like reading books and playing badminton."</p>
+                        <p class="text-slate-500 text-sm">(Saya suka membaca buku dan bermain bulu tangkis.)</p>
+                    </div>
+                    <div class="bg-white rounded-3xl p-6 shadow-md border-l-4 border-sky-400">
+                        <h3 class="font-bold text-xl text-sky-600 mb-3"><i class="fa-solid fa-clock mr-2"></i>Waktu / Jam (Time)</h3>
+                        <p class="font-bold text-slate-800">Q: "Excuse me, what time is it now?"</p>
+                        <p class="text-slate-500 text-sm mb-3">(Permisi, jam berapa sekarang?)</p>
+                        <p class="font-bold text-emerald-700">A: "It is half past nine (9:30 AM)."</p>
+                        <p class="text-slate-500 text-sm">(Sekarang pukul setengah sepuluh pagi.)</p>
+                    </div>
+                    <div class="bg-white rounded-3xl p-6 shadow-md border-l-4 border-rose-400">
+                        <h3 class="font-bold text-xl text-rose-600 mb-3"><i class="fa-solid fa-cloud-sun mr-2"></i>Cuaca (Weather)</h3>
+                        <p class="font-bold text-slate-800">Q: "How is the weather today?"</p>
+                        <p class="text-slate-500 text-sm mb-3">(Bagaimana cuaca hari ini?)</p>
+                        <p class="font-bold text-emerald-700">A: "It is sunny and warm, great for studying!"</p>
+                        <p class="text-slate-500 text-sm">(Cerah dan hangat, cocok untuk belajar!)</p>
+                    </div>
+                    <div class="bg-white rounded-3xl p-6 shadow-md border-l-4 border-violet-400">
+                        <h3 class="font-bold text-xl text-violet-600 mb-3"><i class="fa-solid fa-briefcase mr-2"></i>Aktivitas Harian (Daily Routine)</h3>
+                        <p class="font-bold text-slate-800">Q: "What time do you usually go to PKBM?"</p>
+                        <p class="text-slate-500 text-sm mb-3">(Jam berapa biasanya kamu berangkat ke PKBM?)</p>
+                        <p class="font-bold text-emerald-700">A: "I usually leave home at 7:00 AM."</p>
+                        <p class="text-slate-500 text-sm">(Saya biasanya berangkat dari rumah jam 7 pagi.)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-Materi C: Polite Requests & Offers -->
+            <div id="materi-requests" class="materi-panel hidden">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-t-4 border-rose-400">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="font-display font-bold text-2xl text-rose-600 mb-4"><i class="fa-solid fa-hand-sparkles mr-2"></i>Polite Requests (Meminta Tolong)</h3>
+                            <div class="space-y-4">
+                                <div class="p-4 bg-rose-50 rounded-2xl">
+                                    <p class="font-bold text-lg">"Could you help me carry this box?"</p>
+                                    <p class="text-slate-600 text-sm">Bisakah Anda membantu saya membawa kotak ini?</p>
+                                    <p class="text-emerald-700 font-semibold mt-1 text-sm">Respons: "Sure, with pleasure!" / "Of course!"</p>
+                                </div>
+                                <div class="p-4 bg-rose-50 rounded-2xl">
+                                    <p class="font-bold text-lg">"May I borrow your pen, please?"</p>
+                                    <p class="text-slate-600 text-sm">Bolehkah saya meminjam pulpenmu?</p>
+                                    <p class="text-emerald-700 font-semibold mt-1 text-sm">Respons: "Yes, here you are."</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-2xl text-amber-600 mb-4"><i class="fa-solid fa-mug-hot mr-2"></i>Offers (Menawarkan Bantuan/Sesuatu)</h3>
+                            <div class="space-y-4">
+                                <div class="p-4 bg-amber-50 rounded-2xl">
+                                    <p class="font-bold text-lg">"Would you like a cup of tea?"</p>
+                                    <p class="text-slate-600 text-sm">Apakah Anda mau secangkir teh?</p>
+                                    <p class="text-emerald-700 font-semibold mt-1 text-sm">Terima: "Yes, please. Thank you."</p>
+                                    <p class="text-rose-600 font-semibold text-sm">Tolak: "No, thank you. I'm fine."</p>
+                                </div>
+                                <div class="p-4 bg-amber-50 rounded-2xl">
+                                    <p class="font-bold text-lg">"Can I help you find something?"</p>
+                                    <p class="text-slate-600 text-sm">Ada yang bisa saya bantu carikan?</p>
+                                    <p class="text-emerald-700 font-semibold mt-1 text-sm">Respons: "Yes, I'm looking for an English book."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-Materi D: Contoh Dialog Interaktif dengan Audio & Toggle Terjemahan -->
+            <div id="materi-dialog" class="materi-panel hidden space-y-6">
+                <!-- Dialog 1: Di Kelas PKBM -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-l-8 border-sky-500">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+                        <h3 class="font-display font-bold text-2xl text-sky-600">
+                            <i class="fa-solid fa-chalkboard-user mr-2"></i>Dialog 1: Di Kelas PKBM Halifa
+                        </h3>
+                        <button onclick="toggleTranslation('trans-1')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition">
+                            <i class="fa-solid fa-eye mr-1"></i> Tampilkan / Sembunyikan Arti
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between gap-4 bg-sky-50 p-4 rounded-2xl">
+                            <div>
+                                <span class="font-extrabold text-sky-700">Rina:</span>
+                                <span class="font-bold text-slate-800">"Good morning, Miss Mesah. How are you today?"</span>
+                                <p class="trans-1 hidden text-slate-500 italic mt-1 text-base">Selamat pagi, Bu Mesah. Bagaimana kabar Ibu hari ini?</p>
+                            </div>
+                            <button onclick="speakText('Good morning, Miss Mesah. How are you today?', this)" class="flex-shrink-0 px-3 py-2 bg-sky-500 text-white rounded-xl hover:bg-sky-600 text-sm font-bold"><i class="fa-solid fa-volume-high"></i></button>
+                        </div>
+                        <div class="flex items-start justify-between gap-4 bg-emerald-50 p-4 rounded-2xl">
+                            <div>
+                                <span class="font-extrabold text-emerald-700">Tutor:</span>
+                                <span class="font-bold text-slate-800">"Good morning, Rina! I'm doing great, thank you. Are you ready for our English class?"</span>
+                                <p class="trans-1 hidden text-slate-500 italic mt-1 text-base">Selamat pagi, Rina! Kabar saya sangat baik, terima kasih. Apakah kamu siap untuk kelas Bahasa Inggris kita?</p>
+                            </div>
+                            <button onclick="speakText('Good morning, Rina! I am doing great, thank you. Are you ready for our English class?', this)" class="flex-shrink-0 px-3 py-2 bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 text-sm font-bold"><i class="fa-solid fa-volume-high"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dialog 2: Di Toko -->
+                <div class="bg-white rounded-3xl p-6 shadow-md border-l-8 border-amber-500">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b border-slate-100">
+                        <h3 class="font-display font-bold text-2xl text-amber-600">
+                            <i class="fa-solid fa-store mr-2"></i>Dialog 2: Di Toko Buku / Pasar
+                        </h3>
+                        <button onclick="toggleTranslation('trans-2')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition">
+                            <i class="fa-solid fa-eye mr-1"></i> Tampilkan / Sembunyikan Arti
+                        </button>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between gap-4 bg-amber-50 p-4 rounded-2xl">
+                            <div>
+                                <span class="font-extrabold text-amber-700">Seller:</span>
+                                <span class="font-bold text-slate-800">"Hello! Can I help you find something?"</span>
+                                <p class="trans-2 hidden text-slate-500 italic mt-1 text-base">Halo! Ada yang bisa saya bantu carikan?</p>
+                            </div>
+                            <button onclick="speakText('Hello! Can I help you find something?', this)" class="flex-shrink-0 px-3 py-2 bg-amber-500 text-white rounded-xl hover:bg-amber-600 text-sm font-bold"><i class="fa-solid fa-volume-high"></i></button>
+                        </div>
+                        <div class="flex items-start justify-between gap-4 bg-rose-50 p-4 rounded-2xl">
+                            <div>
+                                <span class="font-extrabold text-rose-700">Budi:</span>
+                                <span class="font-bold text-slate-800">"Yes, please. Could you show me where the notebooks are?"</span>
+                                <p class="trans-2 hidden text-slate-500 italic mt-1 text-base">Ya, tolong. Bisakah Anda menunjukkan di mana buku catatannya berada?</p>
+                            </div>
+                            <button onclick="speakText('Yes, please. Could you show me where the notebooks are?', this)" class="flex-shrink-0 px-3 py-2 bg-rose-500 text-white rounded-xl hover:bg-rose-600 text-sm font-bold"><i class="fa-solid fa-volume-high"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: KUIS INTERAKTIF ==================== -->
+        <section id="tab-kuis" class="tab-content">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-8">
+                    <span class="inline-block bg-amber-100 text-amber-700 font-bold px-4 py-1.5 rounded-full text-sm mb-3">
+                        <i class="fa-solid fa-star mr-1"></i> Evaluasi Belajar
+                    </span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 mb-2">Kuis Interaktif</h2>
+                    <p class="text-lg text-slate-600">Pilih jawaban yang paling tepat untuk setiap pertanyaan percakapan berikut!</p>
+                </div>
+
+                <!-- Kotak Kuis -->
+                <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-t-8 border-amber-400">
+                    <!-- Progress Bar -->
+                    <div class="flex justify-between items-center text-sm font-bold text-slate-500 mb-2">
+                        <span id="quiz-progress-text">Soal 1 dari 8</span>
+                        <span id="quiz-score-badge" class="bg-sky-100 text-sky-700 px-3 py-1 rounded-full">Skor: 0</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-3.5 mb-6 overflow-hidden">
+                        <div id="quiz-progress-bar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-3.5 rounded-full transition-all duration-300" style="width: 12.5%"></div>
+                    </div>
+
+                    <!-- Pertanyaan -->
+                    <h3 id="quiz-question" class="font-display font-bold text-2xl text-slate-800 mb-6 leading-snug">
+                        Memuat soal...
+                    </h3>
+
+                    <!-- Pilihan Jawaban -->
+                    <div id="quiz-options" class="space-y-3"></div>
+
+                    <!-- Umpan Balik / Penjelasan -->
+                    <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-2xl border-2 text-base font-semibold"></div>
+
+                    <!-- Tombol Lanjut -->
+                    <div class="mt-6 flex justify-end">
+                        <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden bg-sky-500 hover:bg-sky-600 text-white font-bold px-7 py-3 rounded-2xl shadow-md transition">
+                            Soal Berikutnya <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Layar Hasil Akhir Kuis -->
+                <div id="quiz-result" class="hidden bg-white rounded-3xl p-8 sm:p-10 shadow-xl text-center border-t-8 border-emerald-400">
+                    <div class="w-24 h-24 rounded-full bg-emerald-100 text-emerald-500 flex items-center justify-center text-5xl mx-auto mb-4">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 class="font-display font-extrabold text-3xl text-slate-800 mb-2">Kuis Selesai!</h3>
+                    <p class="text-lg text-slate-600 mb-6">Hebat! Kamu telah menyelesaikan semua soal Daily Conversation.</p>
+                    <div class="inline-block bg-gradient-to-r from-sky-500 to-emerald-500 text-white rounded-3xl px-10 py-6 mb-8 shadow-lg">
+                        <p class="text-sm uppercase font-bold tracking-wider opacity-90">Skor Akhir Kamu</p>
+                        <p id="final-score" class="text-6xl font-extrabold">100</p>
+                    </div>
+                    <div>
+                        <button onclick="resetQuiz()" class="bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-lg px-8 py-3.5 rounded-2xl shadow-md transition">
+                            <i class="fa-solid fa-rotate-right mr-2"></i> Ulangi Kuis
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: DRAG AND DROP ==================== -->
+        <section id="tab-dragdrop" class="tab-content">
+            <div class="text-center max-w-3xl mx-auto mb-8">
+                <span class="inline-block bg-rose-100 text-rose-700 font-bold px-4 py-1.5 rounded-full text-sm mb-3">
+                    <i class="fa-solid fa-puzzle-piece mr-1"></i> Permainan Interaktif
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 mb-2">Cocokkan Ungkapan!</h2>
+                <p class="text-lg text-slate-600">
+                    <strong>Seret & Lepas</strong> (atau <strong>Ketuk</strong> kartu lalu ketuk kotak tujuan untuk pengguna HP) agar pasangan Bahasa Inggris & responsnya tepat!
+                </p>
+            </div>
+
+            <!-- Bank Kartu Jawaban -->
+            <div class="bg-white rounded-3xl p-6 shadow-md mb-8 border-2 border-dashed border-sky-300">
+                <h3 class="font-bold text-slate-700 mb-4 flex items-center">
+                    <i class="fa-solid fa-layer-group text-sky-500 mr-2"></i> Pilihan Respons (Seret atau Ketuk):
+                </h3>
+                <div id="drag-bank" class="flex flex-wrap gap-3 min-h-[60px]"></div>
+            </div>
+
+            <!-- Daftar Pasangan / Drop Zones -->
+            <div id="drop-zones-container" class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8"></div>
+
+            <!-- Tombol Periksa & Reset -->
+            <div class="flex flex-wrap justify-center items-center gap-4">
+                <button onclick="checkDragDrop()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-lg px-8 py-3.5 rounded-2xl shadow-lg transition">
+                    <i class="fa-solid fa-check-circle mr-2"></i> Periksa Jawaban
+                </button>
+                <button onclick="initDragDrop()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-lg px-7 py-3.5 rounded-2xl transition">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> Reset Permainan
+                </button>
+            </div>
+
+            <!-- Feedback Skor Drag and Drop -->
+            <div id="dnd-feedback" class="hidden max-w-xl mx-auto mt-6 p-5 rounded-2xl text-center font-bold text-xl shadow-md"></div>
+        </section>
+
+        <!-- ==================== TAB 6: TENTANG ==================== -->
+        <section id="tab-tentang" class="tab-content">
+            <div class="max-w-4xl mx-auto bg-white rounded-3xl p-8 sm:p-10 shadow-xl border-t-8 border-sky-500">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                    <!-- Avatar / Ilustrasi Profil -->
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-32 h-32 rounded-full bg-gradient-to-br from-sky-400 to-rose-400 flex items-center justify-center text-white text-5xl shadow-lg mb-4 border-4 border-white">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                        </div>
+                        <h3 class="font-display font-extrabold text-2xl text-slate-800">Mesah Atmi</h3>
+                        <span class="bg-sky-100 text-sky-700 font-bold px-4 py-1 rounded-full text-sm mt-1">
+                            Tutor Bahasa Inggris
+                        </span>
+                    </div>
+
+                    <!-- Informasi Lengkap -->
+                    <div class="md:col-span-2 space-y-4">
+                        <h2 class="font-display font-extrabold text-3xl text-slate-800">Tentang Media Ini</h2>
+                        <p class="text-lg text-slate-600 leading-relaxed">
+                            Media pembelajaran interaktif <strong>Daily Conversation</strong> ini dikembangkan sebagai bahan ajar digital untuk mendukung proses belajar mengajar siswa <strong>PAKET C (Fase F) – Kelas 11</strong> di <strong>PKBM Halifa</strong>.
+                        </p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div class="bg-sky-50 p-4 rounded-2xl">
+                                <p class="text-sm font-bold text-sky-600"><i class="fa-solid fa-school mr-1"></i> Institusi</p>
+                                <p class="font-bold text-slate-800 text-lg">PKBM Halifa</p>
+                            </div>
+                            <div class="bg-emerald-50 p-4 rounded-2xl">
+                                <p class="text-sm font-bold text-emerald-600"><i class="fa-solid fa-users mr-1"></i> Sasaran Pengguna</p>
+                                <p class="font-bold text-slate-800 text-lg">PAKET C (Fase F) Kelas 11</p>
+                            </div>
+                            <div class="bg-amber-50 p-4 rounded-2xl">
+                                <p class="text-sm font-bold text-amber-600"><i class="fa-solid fa-book mr-1"></i> Materi Utama</p>
+                                <p class="font-bold text-slate-800 text-lg">Daily Conversation</p>
+                            </div>
+                            <div class="bg-rose-50 p-4 rounded-2xl">
+                                <p class="text-sm font-bold text-rose-600"><i class="fa-solid fa-user-pen mr-1"></i> Pengembang</p>
+                                <p class="font-bold text-slate-800 text-lg">Mesah Atmi</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-slate-500 font-semibold">
+            <p>&copy; 2026 <strong>PKBM Halifa</strong> • Media Pembelajaran Bahasa Inggris PAKET C (Kelas 11)</p>
+            <p class="text-sm mt-1">Dikembangkan dengan penuh semangat oleh <span class="text-sky-600 font-bold">Mesah Atmi</span></p>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT INTERAKTIF ==================== -->
+    <script>
+        /* ==============================================================
+           1. NAVIGASI SPA (SINGLE PAGE APPLICATION)
+        ============================================================== */
+        function switchTab(tabId) {
+            // Sembunyikan semua tab
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.remove('active');
+            });
+            // Tampilkan tab yang dipilih
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.add('active');
+
+            // Perbarui warna tombol navigasi Desktop
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-btn px-4 py-2.5 rounded-xl font-bold text-base transition-all flex items-center space-x-2 bg-sky-500 text-white shadow-sm';
+                } else {
+                    btn.className = 'nav-btn px-4 py-2.5 rounded-xl font-bold text-base transition-all flex items-center space-x-2 text-slate-600 hover:bg-sky-50 hover:text-sky-600';
+                }
+            });
+
+            // Perbarui warna tombol navigasi Mobile
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-btn-mobile w-full text-left px-4 py-3 rounded-xl font-bold text-lg flex items-center space-x-3 bg-sky-500 text-white';
+                } else {
+                    btn.className = 'nav-btn-mobile w-full text-left px-4 py-3 rounded-xl font-bold text-lg flex items-center space-x-3 text-slate-600 hover:bg-sky-50';
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            menu.classList.toggle('hidden');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-xmark');
+        }
+
+        /* ==============================================================
+           2. SUB-TAB MATERI, TERJEMAHAN & AUDIO (WEB SPEECH API)
+        ============================================================== */
+        function switchMateri(materiId) {
+            document.querySelectorAll('.materi-panel').forEach(panel => panel.classList.add('hidden'));
+            document.getElementById(`materi-${materiId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.materi-btn').forEach(btn => {
+                if (btn.dataset.materi === materiId) {
+                    btn.className = 'materi-btn px-5 py-3 rounded-2xl font-bold text-base bg-sky-500 text-white shadow-md transition';
+                } else {
+                    btn.className = 'materi-btn px-5 py-3 rounded-2xl font-bold text-base bg-white text-slate-600 hover:bg-sky-50 shadow-sm transition';
+                }
+            });
+        }
+
+        function toggleTranslation(className) {
+            document.querySelectorAll(`.${className}`).forEach(el => {
+                el.classList.toggle('hidden');
+            });
+        }
+
+        // Fitur Dengarkan Pelafalan Bahasa Inggris
+        function speakText(text, btnElement) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9; // Kecepatan sedikit diperlambat agar jelas bagi siswa
+
+                document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+                if (btnElement) btnElement.classList.add('speaking');
+
+                utterance.onend = () => {
+                    if (btnElement) btnElement.classList.remove('speaking');
+                };
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        /* ==============================================================
+           3. KUIS INTERAKTIF (8 SOAL)
+        ============================================================== */
+        const quizData = [
+            {
+                q: 'You meet your tutor, Miss Mesah, at 8:00 AM. What is the best greeting?',
+                options: ['Good night, Miss.', 'Good morning, Miss Mesah.', 'See you later, Miss.', 'What\'s up, bro?'],
+                answer: 1,
+                explain: '"Good morning" adalah sapaan formal yang tepat digunakan pada pagi hari.'
+            },
+            {
+                q: 'Rina: "How are you doing today?" — Budi: "..."',
+                options: ['I am doing great, thank you.', 'I am 17 years old.', 'My name is Budi.', 'It is raining.'],
+                answer: 0,
+                explain: 'Untuk menjawab pertanyaan kabar ("How are you doing?"), kita bisa menjawab "I am doing great, thank you."'
+            },
+            {
+                q: 'Which expression is used to ask about someone\'s hobby?',
+                options: ['What time is it?', 'How is the weather?', 'What do you like doing in your free time?', 'Where do you live?'],
+                answer: 2,
+                explain: '"What do you like doing in your free time?" menanyakan aktivitas yang disukai di waktu luang (hobi).'
+            },
+            {
+                q: 'You want to borrow a pen from your classmate politely. You say: "..."',
+                options: ['Give me your pen!', 'May I borrow your pen, please?', 'Where is my pen?', 'I hate this pen.'],
+                answer: 1,
+                explain: 'Menggunakan "May I..." dan "please" membuat permintaan terdengar sopan.'
+            },
+            {
+                q: 'A guest visits your house. You want to offer a drink. What do you say?',
+                options: ['Go away, please.', 'Do you like books?', 'Would you like a cup of tea?', 'What time do you sleep?'],
+                answer: 2,
+                explain: '"Would you like..." adalah ungkapan sopan untuk menawarkan makanan atau minuman.'
+            },
+            {
+                q: 'Your friend says: "See you tomorrow!" You reply: "..."',
+                options: ['See you! Take care!', 'Good morning!', 'I am fine.', 'Yes, please.'],
+                answer: 0,
+                explain: 'Ungkapan perpisahan "See you tomorrow!" dibalas dengan "See you! Take care!"'
+            },
+            {
+                q: 'Tourist: "Excuse me, what time is it?" — You look at your watch (09:30). You say:',
+                options: ['It is half past nine.', 'It is very sunny.', 'It is on the table.', 'I am sorry.'],
+                answer: 0,
+                explain: '09:30 dalam Bahasa Inggris disebut "half past nine".'
+            },
+            {
+                q: 'Seller: "Can I help you?" — Customer: "..."',
+                options: ['Yes, I\'m looking for an English book.', 'Nice to meet you.', 'It is half past ten.', 'Long time no see.'],
+                answer: 0,
+                explain: 'Saat penjual menawarkan bantuan, kita menjelaskan barang yang sedang dicari.'
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let answered = false;
+
+        function renderQuestion() {
+            answered = false;
+            const item = quizData[currentQ];
+            document.getElementById('quiz-progress-text').textContent = `Soal ${currentQ + 1} dari ${quizData.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQ + 1) / quizData.length) * 100}%`;
+            document.getElementById('quiz-question').textContent = item.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optionsEl = document.getElementById('quiz-options');
+            optionsEl.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            item.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-sky-400 hover:bg-sky-50 font-bold text-lg text-slate-700 transition flex items-center space-x-3';
+                btn.innerHTML = `<span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-extrabold flex-shrink-0">${letters[idx]}</span><span>${opt}</span>`;
+                btn.onclick = () => selectAnswer(idx, btn);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(idx, clickedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const item = quizData[currentQ];
+            const buttons = document.getElementById('quiz-options').querySelectorAll('button');
+            const feedback = document.getElementById('quiz-feedback');
+
+            if (idx === item.answer) {
+                score += Math.round(100 / quizData.length);
+                clickedBtn.className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-bold text-lg text-emerald-800 flex items-center space-x-3';
+                feedback.className = 'mt-6 p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50 text-emerald-800 text-base font-semibold';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-2"></i><strong>Benar!</strong> ${item.explain}`;
+            } else {
+                clickedBtn.className = 'w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 font-bold text-lg text-rose-800 flex items-center space-x-3';
+                buttons[item.answer].className = 'w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-bold text-lg text-emerald-800 flex items-center space-x-3';
+                feedback.className = 'mt-6 p-4 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-800 text-base font-semibold';
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i><strong>Kurang tepat.</strong> ${item.explain}`;
+            }
+
+            if (currentQ === quizData.length - 1 && score >= 96) score = 100;
+            document.getElementById('quiz-score-badge').textContent = `Skor: ${score}`;
+            feedback.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.innerHTML = currentQ === quizData.length - 1
+                ? 'Lihat Skor Akhir <i class="fa-solid fa-flag-checkered ml-2"></i>'
+                : 'Soal Berikutnya <i class="fa-solid fa-arrow-right ml-2"></i>';
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < quizData.length) {
+                renderQuestion();
+            } else {
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('quiz-result').classList.remove('hidden');
+                document.getElementById('final-score').textContent = score;
+            }
+        }
+
+        function resetQuiz() {
+            currentQ = 0;
+            score = 0;
+            document.getElementById('quiz-score-badge').textContent = 'Skor: 0';
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        /* ==============================================================
+           4. DRAG AND DROP (MENDUKUNG MOUSE & SENTUHAN/TAP HP)
+        ============================================================== */
+        const dndPairs = [
+            { id: 'p1', prompt: 'Good morning! How are you?', answer: 'I\'m great, thank you!' },
+            { id: 'p2', prompt: 'Would you like some water?', answer: 'Yes, please. I am thirsty.' },
+            { id: 'p3', prompt: 'What time is it now?', answer: 'It is eight o\'clock.' },
+            { id: 'p4', prompt: 'Could you help me, please?', answer: 'Sure, with pleasure!' },
+            { id: 'p5', prompt: 'See you next week!', answer: 'See you! Take care!' },
+            { id: 'p6', prompt: 'How is the weather today?', answer: 'It is sunny and warm.' }
+        ];
+
+        let selectedTouchCard = null;
+
+        function initDragDrop() {
+            const bank = document.getElementById('drag-bank');
+            const zonesContainer = document.getElementById('drop-zones-container');
+            const feedback = document.getElementById('dnd-feedback');
+            bank.innerHTML = '';
+            zonesContainer.innerHTML = '';
+            feedback.classList.add('hidden');
+            selectedTouchCard = null;
+
+            // Acak pilihan kartu
+            const shuffled = [...dndPairs].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(pair => {
+                const card = document.createElement('div');
+                card.className = 'drag-item bg-sky-100 border-2 border-sky-400 text-sky-900 font-bold px-4 py-2.5 rounded-2xl shadow-sm text-base';
+                card.draggable = true;
+                card.id = `card-${pair.id}`;
+                card.dataset.pairId = pair.id;
+                card.textContent = pair.answer;
+
+                // Event Drag Desktop
+                card.addEventListener('dragstart', e => {
+                    e.dataTransfer.setData('text/plain', card.id);
+                });
+
+                // Event Tap/Klik untuk HP & Layar Sentuh
+                card.addEventListener('click', () => {
+                    if (selectedTouchCard) {
+                        selectedTouchCard.classList.remove('selected-touch');
+                    }
+                    if (selectedTouchCard === card) {
+                        selectedTouchCard = null;
+                    } else {
+                        selectedTouchCard = card;
+                        card.classList.add('selected-touch');
+                    }
+                });
+
+                bank.appendChild(card);
+            });
+
+            // Buat Kotak Tujuan (Drop Zones)
+            dndPairs.forEach(pair => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bg-white rounded-3xl p-5 shadow-md border-l-8 border-amber-400 flex flex-col justify-between';
+                wrapper.innerHTML = `
+                    <p class="font-display font-bold text-lg text-slate-800 mb-3">
+                        <i class="fa-solid fa-comment-dots text-amber-500 mr-2"></i>"${pair.prompt}"
+                    </p>
+                `;
+
+                const zone = document.createElement('div');
+                zone.className = 'drop-zone border-2 border-dashed border-slate-300 rounded-2xl p-2 flex items-center justify-center bg-slate-50';
+                zone.dataset.expected = pair.id;
+                zone.innerHTML = '<span class="placeholder-text text-sm text-slate-400 font-semibold">Letakkan jawaban di sini</span>';
+
+                zone.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+                zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+                zone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    const cardId = e.dataTransfer.getData('text/plain');
+                    const card = document.getElementById(cardId);
+                    if (card) placeCardInZone(card, zone);
+                });
+
+                // Dukungan Tap untuk HP
+                zone.addEventListener('click', () => {
+                    if (selectedTouchCard) {
+                        placeCardInZone(selectedTouchCard, zone);
+                        selectedTouchCard.classList.remove('selected-touch');
+                        selectedTouchCard = null;
+                    }
+                });
+
+                wrapper.appendChild(zone);
+                zonesContainer.appendChild(wrapper);
+            });
+        }
+
+        function placeCardInZone(card, zone) {
+            const bank = document.getElementById('drag-bank');
+            const existingCard = zone.querySelector('.drag-item');
+            if (existingCard) {
+                bank.appendChild(existingCard);
+            }
+            const placeholder = zone.querySelector('.placeholder-text');
+            if (placeholder) placeholder.remove();
+            zone.appendChild(card);
+        }
+
+        function checkDragDrop() {
+            const zones = document.querySelectorAll('.drop-zone');
+            let correct = 0;
+
+            zones.forEach(zone => {
+                const card = zone.querySelector('.drag-item');
+                zone.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                if (card && card.dataset.pairId === zone.dataset.expected) {
+                    correct++;
+                    zone.classList.add('border-emerald-500', 'bg-emerald-50');
+                } else {
+                    zone.classList.add('border-rose-500', 'bg-rose-50');
+                }
+            });
+
+            const feedback = document.getElementById('dnd-feedback');
+            feedback.classList.remove('hidden');
+            if (correct === dndPairs.length) {
+                feedback.className = 'max-w-xl mx-auto mt-6 p-5 rounded-2xl text-center font-bold text-xl shadow-md bg-emerald-100 text-emerald-800 border-2 border-emerald-400';
+                feedback.innerHTML = `<i class="fa-solid fa-trophy mr-2"></i>Luar Biasa! Semua ${correct} dari ${dndPairs.length} pasangan benar!`;
+            } else {
+                feedback.className = 'max-w-xl mx-auto mt-6 p-5 rounded-2xl text-center font-bold text-xl shadow-md bg-amber-100 text-amber-800 border-2 border-amber-400';
+                feedback.innerHTML = `<i class="fa-solid fa-lightbulb mr-2"></i>Kamu benar ${correct} dari ${dndPairs.length}. Ayo perbaiki kotak berwarna merah!`;
+            }
+        }
+
+        // Inisialisasi saat halaman pertama kali dibuka
+        window.onload = function() {
+            renderQuestion();
+            initDragDrop();
+        };
+    </script>
+</body>
+</html>
